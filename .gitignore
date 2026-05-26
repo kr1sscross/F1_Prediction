@@ -1,0 +1,6 @@
+.venv
+pychache/
+*.pyc
+.idea/
+test_main.http
+.DS_Store
