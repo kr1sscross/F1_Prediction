@@ -5,7 +5,7 @@ from backend.features.competitors import *
 from backend.utils.f1_utils import driver_team
 
 features = [
-    #Driver features
+    # Driver features
         "Avg_Pos_Q",
         "Avg_Pos_R",
         "Total_Points",
@@ -18,14 +18,14 @@ features = [
         "2024",
         "is_newbie",
         "Points_2024",
-    #Team features
+    # Team features
         "Team_Avg_Q",
         "Team_Avg_R",
         "Team_Total_Points",
         "Team_%_Finished_R",
         "Team_Points",
         "Team_Points_2024",
-    #Circuit features
+    # Circuit features
         "PP_Win_Chance",
         "Avg_Overtakes",
         "Avg_Pit_Stops",
@@ -35,7 +35,7 @@ features = [
 
 # Model data
 def model_data(circuit: str):
-    #Driver data
+    # Driver data
     driver_f = driver_form(circuit)
 
     quali = qual_result(circuit)
@@ -67,7 +67,7 @@ def model_data(circuit: str):
     team_stan_2024.rename(columns={'Points_2024':'Team_Points_2024'}, inplace=True)
     df = df.merge(team_stan_2024, on='TeamName', how='left')
 
-    #Circuit data
+    # Circuit data
     _ , pp = pp_win_probability(circuit)
     df['PP_Win_Chance'] = pp
 
@@ -83,13 +83,13 @@ def model_data(circuit: str):
     _ , sc = safety_cars(circuit)
     df['Avg_Safety_Cars'] = sc
 
-    #Test
+    # Final race position
     pos = race_position(circuit)
     df = df.merge(pos, on='Abbreviation', how='left')
     
     return df
 
-#Model training
+# Model training
 def train_model(circuit: str):
     df = model_data(circuit)
 
@@ -100,7 +100,7 @@ def train_model(circuit: str):
     model.fit(X, Y)
     return model
 
-#Model prediction
+# Model prediction
 def predict_race(model, circuit: str):
     df = model_data(circuit)
 
@@ -109,14 +109,14 @@ def predict_race(model, circuit: str):
     preds = model.predict(X)
 
     df = df.copy()
-    df["predicted_finish"] = preds
+    df["predicted_finish"] = preds.round(2)
 
     result = df[['Abbreviation', 'predicted_finish']]
     result = result.sort_values("predicted_finish", ascending=True)
 
     return result.head(5)
 
-#Model launch
+# Model launch
 def tree_model(circuit: str):
     model = train_model(circuit)
     result = predict_race(model, circuit)
