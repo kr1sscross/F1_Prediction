@@ -1,4 +1,5 @@
 from pyexpat import features
+import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from backend.features.circuit import *
 from backend.features.competitors import *
@@ -36,7 +37,15 @@ features = [
 # Model data
 def model_data(circuit: str):
     # Driver data
-    driver_f = driver_form(circuit)
+    if circuit == 'Melbourne':
+        driver_f = driver_form(circuit)
+        driver_f['Avg_Pos_Q'] = 0
+        driver_f['Avg_Pos_R'] = 0
+        driver_f['Total_Points'] = 0
+        driver_f['%_Finished_R'] = 0
+        driver_f['Points'] = 0
+    else:
+        driver_f = driver_form(circuit)
 
     quali = qual_result(circuit)
     quali = quali.rename(columns={'Position':'Q_Position'})
@@ -44,6 +53,8 @@ def model_data(circuit: str):
     df = df.dropna(subset=['Q_Position'])
 
     his_res = historical_results(circuit)
+    historical_columns = ['2021', '2022', '2023', '2024', 'is_newbie']
+    his_res[historical_columns] = his_res[historical_columns].fillna(0)
     df = df.merge(his_res, on='Abbreviation', how='left')
 
     driver_stan_2024 = driver_standings(circuit)
@@ -54,7 +65,16 @@ def model_data(circuit: str):
     team = driver_team(circuit)
     df = df.merge(team, on='Abbreviation', how='left')
 
-    team_f = team_form(circuit)
+    if circuit == 'Melbourne':
+        team_f = team_form(circuit)
+        team_f['Avg_Pos_Q'] = 0
+        team_f['Avg_Pos_R'] = 0
+        team_f['Total_Points'] = 0
+        team_f['%_Finished_R'] = 0
+        team_f['Points'] = 0
+    else:
+        team_f = team_form(circuit)
+
     team_f.rename(columns={'Avg_Pos_Q':'Team_Avg_Q',
                            'Avg_Pos_R':'Team_Avg_R',
                            'Total_Points':'Team_Total_Points',
@@ -86,7 +106,8 @@ def model_data(circuit: str):
     # Final race position
     pos = race_position(circuit)
     df = df.merge(pos, on='Abbreviation', how='left')
-    
+    df = df.dropna(subset=['Position'])
+
     return df
 
 # Model training

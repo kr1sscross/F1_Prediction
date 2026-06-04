@@ -27,18 +27,20 @@ function PredictionResults({
       </h2>
 
       <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Driver</th>
-            <th>Predicted finish</th>
-          </tr>
-        </thead>
-
         <tbody>
           {results.map((driver, index) => (
             <tr key={driver.Abbreviation}>
-              <td>{index + 1}</td>
+              <td>
+                {index === 0 ? (
+                  <img src="/trophies/1st-place.svg" className="trophy" alt="1st place" />
+                ) : index === 1 ? (
+                  <img src="/trophies/2nd-place.svg" className="trophy" alt="2nd place" />
+                ) : index === 2 ? (
+                  <img src="/trophies/3rd-place.svg" className="trophy" alt="3rd place" />
+                ) : (
+                  index + 1
+                )}
+              </td>
               <td>{driver.Abbreviation}</td>
               <td>{driver.predicted_finish.toFixed(2)}</td>
             </tr>

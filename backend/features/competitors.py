@@ -81,6 +81,10 @@ def team_form(circuit: str):
 
 # Return Form
 def form_return(circuit: str, name: str):
+    if circuit == 'Melbourne':
+        session = get_session(2025, circuit, 'Q')
+        return session.results[[name]]
+
     result_f = form(circuit, name)
     result_p = points(circuit, name)
 

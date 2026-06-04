@@ -1,14 +1,11 @@
 import pandas as pd
-from backend.utils.f1_utils import race_names_csv, get_session
+from backend.utils.f1_utils import get_session
 
 # Pole Position win probability
 def pp_win_probability(circuit: str):
     years = range(2010, 2025)
 
     def get_pole_and_winner(year):
-        official_name = race_names_csv(circuit, year)
-        if not official_name:
-            return year, None, None
 
         try:
             qual = get_session(year, circuit, 'Q')

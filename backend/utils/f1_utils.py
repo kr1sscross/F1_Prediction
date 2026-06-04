@@ -7,11 +7,11 @@ csv_names = pd.read_csv("backend/data/f1_races.csv")
 # Match race name
 def race_names_csv(circuit: str, year: int):
     match = csv_names[(csv_names["Year"] == year) & (csv_names["Location"] == circuit)]
-    result = str(match["EventName"])
 
-    if not match.empty:
-        return result
-    return None
+    if match.empty:
+        return None
+
+    return str(match.iloc[0]["EventName"])
 
 # Download result race / qualification
 def get_session(year:int, circuit: str, rid: str) -> Optional[fastf1.events.Session]:
